@@ -1,0 +1,357 @@
+{
+  "$schema": "./manifesto.schema.json",
+  "schema_version": "2.0",
+  "descricao": "Empresa de exemplo, inventada: uma redação, uma loja e a plataforma que administra as duas.",
+  "caminhos": {
+    "sede": "C:/agent-studio/hq",
+    "ambientes": "C:/agent-studio/environments"
+  },
+  "politicas": {
+    "memoria_minima_gb": 1.5,
+    "faixas_esforco": [0.6, 0.8],
+    "parada_claude": 0.9,
+    "troca_ia_externa": { "antigravity": 0.95, "codex": 0.95 },
+    "conectores": {
+      "perplexity": { "servidor_mcp": "research-connector" },
+      "muse": { "comando": "social-queue" }
+    },
+    "referencias_ia": {
+      "antigravity": {
+        "modelo": "gemini-4-neon",
+        "esforco": "medium",
+        "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+        "mcps": ["workspace-drive", "workspace-docs", "workspace-sheets", "workspace-calendar"]
+      },
+      "copilot": {
+        "modelo": "auto",
+        "esforco": null,
+        "perfil_copilot": "balance",
+        "fallback": [{ "fornecedor": "claude", "modelo": "haiku", "esforco": "low" }]
+      },
+      "codex": {
+        "modelo": "gpt-6.2-sol",
+        "esforco": "high",
+        "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }]
+      },
+      "perplexity": {
+        "modelo": "research-deep",
+        "esforco": null,
+        "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "high" }]
+      },
+      "muse": {
+        "modelo": "muse",
+        "esforco": null,
+        "fallback": [{ "fornecedor": "claude", "modelo": "haiku", "esforco": "low" }]
+      }
+    }
+  },
+  "mcps": {
+    "workspace-drive": { "tipo": "oficial", "plugin_agy": "gdrive" },
+    "workspace-docs": { "tipo": "oficial", "plugin_agy": "gdocs" },
+    "workspace-sheets": { "tipo": "oficial", "plugin_agy": "gsheets" },
+    "workspace-calendar": { "tipo": "oficial", "plugin_agy": "gcalendar" },
+    "workspace-gmail": { "tipo": "oficial", "plugin_agy": "gmail", "fora_do_agy": true },
+    "context7": { "tipo": "oficial" },
+    "playwright": { "tipo": "oficial" }
+  },
+  "papeis": [
+    {
+      "id": "maestro",
+      "nome": "Maestro (CEO/COO)",
+      "reports_to": null,
+      "fornecedor": "claude",
+      "modelo": "opus",
+      "esforco": "high",
+      "fallback": [],
+      "delega": true,
+      "perfil": "papeis/maestro.md",
+      "skills": [],
+      "leitura_mcp": []
+    }
+  ],
+  "papeis_retirados": [
+    { "id": "editor-de-impressos", "nome": "Editor de impressos", "reports_to": "maestro", "fornecedor": "claude" },
+    { "id": "diagramador", "nome": "Diagramador", "reports_to": "editor-de-impressos", "fornecedor": "claude" }
+  ],
+  "produtos": [
+    { "id": "boletim", "nome": "Boletim semanal", "tipo": "publicacao", "modo": "assinaturas" },
+    { "id": "loja", "nome": "Loja virtual", "tipo": "loja-virtual" },
+    { "id": "hq", "nome": "Sede", "tipo": "ferramenta-interna", "sede": true }
+  ],
+  "ambientes": [
+    {
+      "id": "newsroom",
+      "nome": "Newsroom",
+      "pasta": "Newsroom",
+      "tipo": "publicacao",
+      "departamentos": ["redacao"],
+      "pastas_so_claude": ["boletim/fontes"],
+      "trava_leitura_codex": true,
+      "regras": [
+        "As fontes de uma reportagem ficam em boletim/fontes e só o Claude as lê; nenhum trecho delas vai a outra IA.",
+        "Trava antes de publicar: o Revisor editorial confere direito autoral, aviso de publicidade e veracidade de cada edição ou post, a pedido do Editor-chefe; sem o parecer aprovado dele, ou com o botão de parar tudo acionado, nada sai.",
+        "A pesquisa externa leva só o assunto, nunca nome de fonte, rascunho ou dado de leitor."
+      ],
+      "produtos": [{ "id": "boletim", "nome": "Boletim semanal", "pasta": "boletim" }],
+      "equipe": [
+        {
+          "id": "editor-chefe",
+          "nome": "Editor-chefe",
+          "departamento": "redacao",
+          "reports_to": "maestro",
+          "fornecedor": "claude",
+          "modelo": "opus",
+          "esforco": "high",
+          "fallback": [],
+          "perfil": "papeis/ambientes/newsroom/editor-chefe.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Coordena a redação e não publica sem a revisão do Revisor editorial.",
+          "delega": true
+        },
+        {
+          "id": "reporter-de-pesquisa",
+          "nome": "Repórter de pesquisa",
+          "departamento": "redacao",
+          "reports_to": "editor-chefe",
+          "fornecedor": "perplexity",
+          "modelo": "research-deep",
+          "esforco": null,
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "high" }],
+          "perfil": "papeis/ambientes/newsroom/reporter-de-pesquisa.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Leva à pesquisa externa só o assunto, nunca nome de fonte, rascunho ou dado de leitor.",
+          "tema_da_pesquisa": "o assunto da reportagem, sem nome de fonte"
+        },
+        {
+          "id": "redes-sociais",
+          "nome": "Assistente de redes sociais",
+          "departamento": "redacao",
+          "reports_to": "editor-chefe",
+          "fornecedor": "muse",
+          "modelo": "muse",
+          "esforco": null,
+          "fallback": [{ "fornecedor": "claude", "modelo": "haiku", "esforco": "low" }],
+          "perfil": "papeis/ambientes/newsroom/redes-sociais.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só prepara rascunhos; publicar, comentar ou responder depende da trava e do ok do fundador."
+        },
+        {
+          "id": "arquivista",
+          "nome": "Arquivista",
+          "departamento": "redacao",
+          "reports_to": "editor-chefe",
+          "fornecedor": "codex",
+          "modelo": "gpt-6.1-terra",
+          "esforco": "medium",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/newsroom/arquivista.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só organiza o arquivo em boletim/arquivo; nunca lê boletim/fontes e não faz commit.",
+          "pastas": ["boletim/arquivo"]
+        },
+        {
+          "id": "revisor",
+          "nome": "Revisor editorial",
+          "departamento": null,
+          "reports_to": "maestro",
+          "fornecedor": "antigravity",
+          "modelo": "gemini-4-neon",
+          "esforco": "high",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/newsroom/revisor.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só lê e aponta problemas; não edita texto nem publica. É o membro de trava da redação: aprova ou recusa cada publicação por direito autoral, aviso de publicidade e veracidade.",
+          "so_leitura": true,
+          "modo_agy": "plan",
+          "pastas": ["boletim/rascunhos"],
+          "chamado_por": ["editor-chefe"]
+        }
+      ]
+    },
+    {
+      "id": "webshop",
+      "nome": "Web Shop",
+      "pasta": "WebShop",
+      "tipo": "loja-virtual",
+      "raiz_real_liberada": true,
+      "departamentos": ["loja"],
+      "regras": [
+        "Nenhum dado de cliente da loja vai a qualquer IA.",
+        "Preço, estoque e promoção em produção mudam só com o ok do fundador.",
+        "Pagamento e conta em provedor são do fundador: a equipe escreve o código e testa com dados falsos."
+      ],
+      "produtos": [{ "id": "loja", "nome": "Loja virtual", "pasta": "loja" }],
+      "equipe": [
+        {
+          "id": "gerente-da-loja",
+          "nome": "Gerente da loja",
+          "departamento": "loja",
+          "reports_to": "maestro",
+          "fornecedor": "claude",
+          "modelo": "sonnet",
+          "esforco": "medium",
+          "fallback": [],
+          "perfil": "papeis/ambientes/webshop/gerente-da-loja.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Não muda preço, estoque ou promoção em produção sem o ok do fundador.",
+          "delega": true
+        },
+        {
+          "id": "dev-checkout",
+          "nome": "Programador do checkout",
+          "departamento": "loja",
+          "reports_to": "gerente-da-loja",
+          "fornecedor": "codex",
+          "modelo": "gpt-6.2-sol",
+          "esforco": "high",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/webshop/dev-checkout.md",
+          "skills": [],
+          "leitura_mcp": ["mcp__context7__query-docs"],
+          "mcps": ["context7"],
+          "restricoes": "Só mexe em loja/checkout, com dados de teste; nunca toca em chave de pagamento.",
+          "git": true,
+          "pastas": ["loja/checkout"]
+        },
+        {
+          "id": "analista-planilhas",
+          "nome": "Analista de planilhas",
+          "departamento": "loja",
+          "reports_to": "gerente-da-loja",
+          "fornecedor": "antigravity",
+          "modelo": "gemini-4-neon",
+          "esforco": "medium",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/webshop/analista-planilhas.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "mcps": ["workspace-sheets"],
+          "restricoes": "Trabalha só com as planilhas de produtos e estoque; nunca com dado de cliente.",
+          "modo_agy": "google",
+          "pastas": ["planilhas"]
+        },
+        {
+          "id": "analista-de-vendas",
+          "nome": "Analista de vendas",
+          "departamento": "loja",
+          "reports_to": "gerente-da-loja",
+          "fornecedor": "antigravity",
+          "modelo": "gemini-4-carbon",
+          "esforco": "medium",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/webshop/analista-de-vendas.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só lê totais agregados; nunca o dado de um cliente.",
+          "modo_agy": "plan",
+          "parado": "Sem vendas para analisar ainda: ativar depois do primeiro mês de pedidos."
+        },
+        {
+          "id": "revisor",
+          "nome": "Revisor de código",
+          "departamento": null,
+          "reports_to": "maestro",
+          "fornecedor": "antigravity",
+          "modelo": "gemini-4-neon",
+          "esforco": "high",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/webshop/revisor.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só lê e aponta problemas; não edita código nem faz commit.",
+          "so_leitura": true,
+          "modo_agy": "plan",
+          "pastas": ["loja/checkout"],
+          "chamado_por": ["gerente-da-loja"]
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "nome": "Platform",
+      "pasta": "Platform",
+      "tipo": "ferramenta-interna",
+      "administra": true,
+      "raiz_real_liberada": true,
+      "departamentos": ["plataforma"],
+      "regras": [
+        "De outros ambientes, só a configuração que a sede gerou, cada arquivo pelo caminho exato; nunca conteúdo de produto.",
+        "Mudança de equipe sai pelo manifesto e pelo gerador, com testes e revisão antes de o Maestro aplicar."
+      ],
+      "produtos": [{ "id": "hq", "nome": "Sede", "pasta": "hq" }],
+      "equipe": [
+        {
+          "id": "lider-da-plataforma",
+          "nome": "Líder da plataforma",
+          "departamento": "plataforma",
+          "reports_to": "maestro",
+          "fornecedor": "claude",
+          "modelo": "sonnet",
+          "esforco": "medium",
+          "fallback": [],
+          "perfil": "papeis/ambientes/platform/lider-da-plataforma.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Muda equipes só pelo manifesto e pelo gerador, numa área de trabalho; nunca à mão nos arquivos gerados.",
+          "delega": true,
+          "commit_na_sede": true
+        },
+        {
+          "id": "porteiro",
+          "nome": "Porteiro do repositório",
+          "departamento": "plataforma",
+          "reports_to": "lider-da-plataforma",
+          "fornecedor": "copilot",
+          "modelo": "auto",
+          "esforco": null,
+          "perfil_copilot": "balance",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/platform/porteiro.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só junta e publica o que o Maestro aprovou, com os testes e a revisão anexados.",
+          "so_junta": true
+        },
+        {
+          "id": "automatizador",
+          "nome": "Automatizador",
+          "departamento": "plataforma",
+          "reports_to": "lider-da-plataforma",
+          "fornecedor": "codex",
+          "modelo": "gpt-6.2-sol",
+          "esforco": "high",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/platform/automatizador.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Não escreve fora da própria pasta; não faz merge nem push.",
+          "parado": "Depende de o Codex ter acesso ao repositório da sede; ativar é decisão do fundador."
+        },
+        {
+          "id": "revisor",
+          "nome": "Revisor de mudanças",
+          "departamento": null,
+          "reports_to": "maestro",
+          "fornecedor": "antigravity",
+          "modelo": "gemini-4-neon",
+          "esforco": "high",
+          "fallback": [{ "fornecedor": "claude", "modelo": "sonnet", "esforco": "medium" }],
+          "perfil": "papeis/ambientes/platform/revisor.md",
+          "skills": [],
+          "leitura_mcp": [],
+          "restricoes": "Só lê o diff e os testes; não edita nem aprova o próprio trabalho.",
+          "so_leitura": true,
+          "modo_agy": "plan",
+          "pastas": ["entrada"],
+          "chamado_por": ["lider-da-plataforma"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "nota": "Fonte única dos tipos de produto: os guias que os agentes leem são gerados daqui.",
+  "tipos": [
+    {
+      "id": "publicacao",
+      "nome": "Publicação",
+      "o_que": "Conteúdo periódico (boletim, artigos) produzido pela redação e publicado só depois de revisado.",
+      "tecnologia": "Texto em Markdown no repositório do produto; o envio e o site são os do próprio projeto.",
+      "etapas": [
+        { "nome": "Pauta", "entrega": "Assunto, público e fontes previstas." },
+        { "nome": "Apuração", "entrega": "Fatos conferidos, cada um com a origem." },
+        { "nome": "Redação", "entrega": "Rascunho na pasta de rascunhos." },
+        { "nome": "Revisão", "entrega": "Parecer do revisor: o que mudar antes de publicar." },
+        { "nome": "Publicação", "entrega": "Edição no ar e registro do que saiu.", "parada": "o fundador aprova o que sai em nome dele" }
+      ],
+      "modos": [
+        { "id": "assinaturas", "nome": "Assinaturas", "etapas_extras": ["Conferir que o conteúdo pago não saiu aberto."] },
+        { "id": "patrocinios", "nome": "Patrocínios", "etapas_extras": ["Marcar o texto patrocinado como publicidade."] }
+      ],
+      "so_o_fundador": [
+        "Preço da assinatura e contrato de patrocínio.",
+        "Resposta a leitor ou patrocinador em nome da empresa."
+      ]
+    },
+    {
+      "id": "loja-virtual",
+      "nome": "Loja virtual",
+      "o_que": "Loja com catálogo, carrinho e checkout.",
+      "tecnologia": "Aplicação web do próprio repositório; o pagamento é de um provedor externo.",
+      "etapas": [
+        { "nome": "Catálogo", "entrega": "Produtos, preços e estoque conferidos." },
+        { "nome": "Checkout", "entrega": "Fluxo de compra testado com dados falsos." },
+        { "nome": "Revisão", "entrega": "Parecer do revisor sobre o diff e os testes." },
+        { "nome": "Publicação", "entrega": "Versão em produção e como voltar.", "parada": "o fundador confirma antes de mudar preço, estoque ou promoção" }
+      ],
+      "so_o_fundador": [
+        "Conta de pagamento e chaves do provedor.",
+        "Preços e promoções em produção."
+      ]
+    },
+    {
+      "id": "ferramenta-interna",
+      "nome": "Ferramenta interna",
+      "o_que": "Scripts e configurações que a própria empresa usa para operar.",
+      "tecnologia": "Node sem dependências, com testes no repositório.",
+      "etapas": [
+        { "nome": "Pedido", "entrega": "O que muda e por quê." },
+        { "nome": "Implementação", "entrega": "Mudança numa área de trabalho isolada, com testes." },
+        { "nome": "Revisão", "entrega": "Parecer de quem não escreveu." },
+        { "nome": "Aplicação", "entrega": "Mudança aplicada, com caminho de volta." }
+      ],
+      "so_o_fundador": ["Mudanças nas alçadas e nas regras de segurança."]
+    }
+  ]
+}

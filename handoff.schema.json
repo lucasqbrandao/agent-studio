@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Company agent handoff (internal contract)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "role_id",
+    "status",
+    "summary",
+    "evidence",
+    "checks",
+    "risks",
+    "next_decision",
+    "human_approval_required"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "backlog",
+        "specifying",
+        "awaiting_approval",
+        "executing",
+        "review",
+        "validation",
+        "awaiting_release",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "state",
+          "evidence"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "passed",
+              "failed",
+              "not_run",
+              "inconclusive"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_decision": {
+      "type": "string"
+    },
+    "human_approval_required": {
+      "type": "boolean"
+    },
+    "effective_model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effective_effort": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "known_cost": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "currency": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cost_note": {
+      "type": "string"
+    }
+  }
+}

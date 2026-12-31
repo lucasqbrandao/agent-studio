@@ -1,0 +1,1 @@
+["shell(gh pr comment:*)", "shell(gh issue comment:*)", "shell(gh pr review:*)", "github-mcp-server(add_issue_comment)", "github-mcp-server(merge_pull_request)", "shell(gh api:*)", "shell(npx:*)", "shell(npm exec:*)", "shell(npm x:*)", "shell(npm init:*)", "shell(npm create:*)", "shell(gh alias:*)", "shell(gh extension:*)"]

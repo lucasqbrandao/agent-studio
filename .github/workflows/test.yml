@@ -1,0 +1,24 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    # Só Windows: a chamada travada do Codex (scripts/codex-travado.mjs) e os testes dela usam o atalho codex.cmd do npm
+    # e o Git Bash.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - run: npm test
+      - run: npm run validate

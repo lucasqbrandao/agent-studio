@@ -1,0 +1,14 @@
+{
+  "name": "agent-studio",
+  "private": true,
+  "description": "Empresa de agentes definida num manifesto: hierarquia, portão de cota, registro e botão de parar tudo.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "validate": "node scripts/manifesto.mjs validar",
+    "generate": "node scripts/gerar.mjs"
+  }
+}

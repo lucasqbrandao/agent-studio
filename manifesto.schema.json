@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manifesto do Agent Studio",
+  "description": "Formato de manifesto.json. As regras que um schema não expressa (hierarquia, modelos de cada fornecedor, pastas que se cruzam entre agentes, arquivos que precisam existir) ficam em scripts/manifesto.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "caminhos", "politicas", "mcps", "papeis", "produtos", "ambientes"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": "2.0" },
+    "descricao": { "type": "string" },
+    "caminhos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sede", "ambientes"],
+      "properties": {
+        "sede": { "$ref": "#/$defs/caminhoAbsoluto" },
+        "ambientes": { "$ref": "#/$defs/caminhoAbsoluto" }
+      }
+    },
+    "politicas": { "$ref": "#/$defs/politicas" },
+    "mcps": {
+      "type": "object",
+      "description": "Catálogo de servidores MCP que os papéis podem usar.",
+      "additionalProperties": { "$ref": "#/$defs/mcp" }
+    },
+    "papeis": {
+      "type": "array",
+      "description": "Papéis globais: o maestro, a raiz da hierarquia.",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/papel" }
+    },
+    "papeis_retirados": {
+      "type": "array",
+      "description": "Só histórico, para conferir o registro antigo. Não autoriza nada.",
+      "items": { "$ref": "#/$defs/retirado" }
+    },
+    "produtos": { "type": "array", "items": { "$ref": "#/$defs/produto" } },
+    "ambientes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ambiente" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "texto": { "type": "string", "pattern": "\\S" },
+    "textos": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+    "caminhoAbsoluto": { "type": "string", "pattern": "^[A-Za-z]:/" },
+    "fracao": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "fornecedor": { "enum": ["claude", "codex", "antigravity", "copilot", "perplexity", "muse"] },
+    "esforco": {
+      "description": "Nível de raciocínio; null nos fornecedores que não o aceitam.",
+      "enum": ["low", "medium", "high", "xhigh", "max", "ultra", null]
+    },
+    "reservas": {
+      "type": "array",
+      "description": "Para onde o papel vai quando a IA dele não pode rodar. O Claude é sempre a última camada.",
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fornecedor", "modelo", "esforco"],
+        "properties": {
+          "fornecedor": { "const": "claude" },
+          "modelo": { "$ref": "#/$defs/texto" },
+          "esforco": { "$ref": "#/$defs/esforco" }
+        }
+      }
+    },
+    "politicas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["memoria_minima_gb", "faixas_esforco", "parada_claude", "conectores", "referencias_ia"],
+      "properties": {
+        "memoria_minima_gb": { "type": "number", "exclusiveMinimum": 0 },
+        "faixas_esforco": {
+          "type": "array",
+          "description": "Frações de uso a partir das quais o esforço desce um e dois degraus.",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
+        },
+        "parada_claude": { "$ref": "#/$defs/fracao" },
+        "troca_ia_externa": {
+          "type": "object",
+          "description": "Fração de uso em que o portão troca cada IA externa pela reserva (sem o valor, 1).",
+          "additionalProperties": { "$ref": "#/$defs/fracao" }
+        },
+        "conectores": {
+          "type": "object",
+          "description": "Nomes dos conectores que você instala por conta própria; o repositório não traz nenhum.",
+          "additionalProperties": false,
+          "required": ["perplexity", "muse"],
+          "properties": {
+            "perplexity": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["servidor_mcp"],
+              "properties": { "servidor_mcp": { "$ref": "#/$defs/id" } }
+            },
+            "muse": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["comando"],
+              "properties": { "comando": { "$ref": "#/$defs/id" } }
+            }
+          }
+        },
+        "referencias_ia": {
+          "type": "object",
+          "description": "Modelo, esforço e reserva de cada IA externa quando não há papel.",
+          "additionalProperties": { "$ref": "#/$defs/referencia" }
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tipo"],
+      "properties": {
+        "tipo": { "enum": ["oficial", "nao_oficial"] },
+        "plugin_agy": { "$ref": "#/$defs/id" },
+        "fora_do_agy": { "const": true }
+      }
+    },
+    "referencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelo", "esforco", "fallback"],
+      "properties": {
+        "modelo": { "$ref": "#/$defs/texto" },
+        "esforco": { "$ref": "#/$defs/esforco" },
+        "perfil_copilot": { "$ref": "#/$defs/texto" },
+        "fallback": { "$ref": "#/$defs/reservas" },
+        "mcps": { "$ref": "#/$defs/textos" }
+      }
+    },
+    "papel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "reports_to", "fornecedor", "modelo", "esforco", "fallback", "perfil", "skills", "leitura_mcp"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "reports_to": { "type": ["string", "null"] },
+        "fornecedor": { "$ref": "#/$defs/fornecedor" },
+        "modelo": { "$ref": "#/$defs/texto" },
+        "esforco": { "$ref": "#/$defs/esforco" },
+        "perfil_copilot": { "$ref": "#/$defs/texto" },
+        "fallback": { "$ref": "#/$defs/reservas" },
+        "delega": { "type": "boolean" },
+        "perfil": { "$ref": "#/$defs/texto" },
+        "skills": { "$ref": "#/$defs/textos" },
+        "leitura_mcp": { "$ref": "#/$defs/textos" },
+        "mcps": { "$ref": "#/$defs/textos" }
+      }
+    },
+    "membro": {
+      "type": "object",
+      "description": "Membro da equipe de um ambiente. O id só precisa ser único dentro do ambiente.",
+      "additionalProperties": false,
+      "required": ["id", "nome", "departamento", "reports_to", "fornecedor", "modelo", "esforco", "fallback", "perfil", "skills", "leitura_mcp", "restricoes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "departamento": { "type": ["string", "null"] },
+        "reports_to": { "$ref": "#/$defs/id" },
+        "fornecedor": { "$ref": "#/$defs/fornecedor" },
+        "modelo": { "$ref": "#/$defs/texto" },
+        "esforco": { "$ref": "#/$defs/esforco" },
+        "perfil_copilot": { "$ref": "#/$defs/texto" },
+        "fallback": { "$ref": "#/$defs/reservas" },
+        "perfil": { "type": "string", "pattern": "^papeis/ambientes/.+\\.md$" },
+        "skills": { "$ref": "#/$defs/textos" },
+        "leitura_mcp": { "$ref": "#/$defs/textos" },
+        "mcps": { "$ref": "#/$defs/textos" },
+        "restricoes": { "$ref": "#/$defs/texto" },
+        "delega": { "type": "boolean" },
+        "parado": { "$ref": "#/$defs/texto" },
+        "pastas": { "$ref": "#/$defs/textos" },
+        "git": { "const": true },
+        "modo_agy": { "enum": ["plan", "google", "area"] },
+        "so_leitura": { "const": true },
+        "chamado_por": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "tema_da_pesquisa": { "$ref": "#/$defs/texto" },
+        "pendencias": { "$ref": "#/$defs/textos" },
+        "commit_na_sede": { "const": true },
+        "so_junta": { "const": true }
+      }
+    },
+    "retirado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome", "reports_to", "fornecedor"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "reports_to": { "type": ["string", "null"] },
+        "fornecedor": { "$ref": "#/$defs/fornecedor" }
+      }
+    },
+    "produto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "tipo": { "$ref": "#/$defs/id" },
+        "modo": { "$ref": "#/$defs/id" },
+        "sede": { "const": true },
+        "parado": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "produtoDoAmbiente": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nome"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "pasta": { "$ref": "#/$defs/texto" },
+        "na_raiz": { "const": true },
+        "desenho": { "type": "string", "pattern": "^docs/.+\\.md$" }
+      }
+    },
+    "ambiente": {
+      "type": "object",
+      "description": "Uma pasta de trabalho com equipe própria; a sessão aberta nela só enxerga essa equipe.",
+      "additionalProperties": false,
+      "required": ["id", "nome", "pasta", "tipo", "produtos", "equipe"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nome": { "$ref": "#/$defs/texto" },
+        "pasta": { "$ref": "#/$defs/texto" },
+        "tipo": { "type": ["string", "null"] },
+        "departamentos": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "regras": { "$ref": "#/$defs/textos" },
+        "pastas_so_claude": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/texto" } },
+        "trava_leitura_codex": { "const": true },
+        "sem_git": { "const": true },
+        "administra": { "const": true },
+        "raiz_real_liberada": { "const": true },
+        "produtos": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/produtoDoAmbiente" } },
+        "equipe": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/membro" } }
+      }
+    }
+  }
+}

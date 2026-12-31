@@ -1,0 +1,1 @@
+{ "name": "orquestrador", "version": "0.1.0", "description": "Orquestrador: o Maestro vale em toda sessão; dentro de um ambiente delega aos papéis da pasta, fora de ambiente atende como sessão comum, com os atalhos de IA", "types": "./types/index.d.ts" }

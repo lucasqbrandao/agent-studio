@@ -1,0 +1,11 @@
+{
+  "quotaSnapshots": {
+    "premium_interactions": {
+      "isUnlimitedEntitlement": false,
+      "entitlementRequests": 300,
+      "usedRequests": 0,
+      "remainingPercentage": 100,
+      "resetDate": "2027-04-01T00:00:00.000Z"
+    }
+  }
+}
