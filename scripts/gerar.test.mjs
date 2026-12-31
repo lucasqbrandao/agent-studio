@@ -732,14 +732,15 @@ test("a conferência do parar-tudo de todo agente que chama uma CLI é a de falh
 test("a frase da conferência só diz livre com a pasta legível e sem o arquivo (Bash, pasta de teste)", () => {
   const raiz = novaPasta("parar-tudo-");
   const sede = raiz.replaceAll("\\", "/");
-  const roda = (pasta) => {
-    const cmd = CONFERE_PARAR.replaceAll(SEDE_PADRAO, pasta);
+  const roda = (pasta, antes = "") => {
+    const cmd = antes + CONFERE_PARAR.replaceAll(SEDE_PADRAO, pasta);
     const r = spawnSync(BASH, ["-c", cmd], { encoding: "utf8" });
     assert.equal(r.error, undefined, "bash");
     return r.stdout.trim();
   };
   mkdirSync(join(raiz, "livre", "estado"), { recursive: true });
   assert.equal(roda(`${sede}/livre`), "livre");
+  assert.equal(roda(`${sede}/livre`, "ls() { return 2; }; "), "acionado"); // listagem que falha, em qualquer conta
   mkdirSync(join(raiz, "existe", "estado"), { recursive: true });
   writeFileSync(join(raiz, "existe", "estado", "parar-tudo"), "hoje\nteste\n");
   assert.equal(roda(`${sede}/existe`), "existe");
@@ -761,7 +762,9 @@ test("a frase da conferência só diz livre com a pasta legível e sem o arquivo
     : chmodSync(negada, 0o755);
   try {
     assert.equal(nega(), 0, "negar a leitura da pasta de teste");
-    assert.equal(roda(`${sede}/negada`), "acionado");
+    // Conta elevada (a do runner Windows do GitHub, o root) lista a pasta mesmo negada: ali ela é legível, e livre é o certo.
+    const legivel = spawnSync(BASH, ["-c", `ls -A '${sede}/negada/estado'`]).status === 0;
+    assert.equal(roda(`${sede}/negada`), legivel ? "livre" : "acionado");
   } finally {
     libera();
   }
